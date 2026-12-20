@@ -7,8 +7,56 @@
  */
 window.KO = {
   artist: 'K.O',
-  bio: 'Late-night house and groove from Israel — built for warehouses, rooftops and the last hour of the night.',
+  // from the press kit (KO PRESS 2027)
+  bio: 'K.O is an Israeli artist and producer shaping a sound at the intersection of Indie Dance, House, Tech House and Deep Minimal Tech. Driven by groove and instinct, his music moves freely between genres, balancing raw dancefloor energy with depth, character and an ever-evolving sonic identity.',
+  bioMore: 'Two edits released through Maccabi House have each passed 100,000 plays on SoundCloud, and Lights Out came out on AYYBO\u2019s GDB label, with new music also connected to Terms & Conditions.',
+  played: ['Make Sense', 'Rumors', 'URSUL', 'Maccabi House', 'Adloyada', 'Infected Festival', 'Mirage Paris', 'Druzbha Festival', 'ZORKA', 'Terms & Conditions'],
+  support: ['Jamie Jones', 'Alok', 'Carlita', 'Dennis Cruz', 'Adam Ten', 'Mita Gami', 'AYYBO', 'Bhaskar', 'Rafael'],
   email: 'K.O@sako-mgmt.com',
+  booking: 'Clubs / Festivals / Private events / Worldwide',
+  pressKit: 'assets/media/ko-press-kit.pdf',
+
+  // Live clips. `id` names the files in assets/media/video: <id>-loop.mp4/.webm (silent preview),
+  // <id>.mp4 (opens with sound in the viewer) and <id>.webp (poster).
+  clips: [
+    { id: 'makesense',   title: 'Make Sense',          note: 'Festival / B2B Broken Hill' },
+    { id: 'merida',      title: 'Terms & Conditions',  note: 'Mérida / Mexico' },
+    { id: 'zorka',       title: 'ZORKA',               note: 'Russia' },
+    { id: 'lovers',      title: 'Lovers',              note: 'Festival' },
+    { id: 'makesense-2', title: 'Make Sense',          note: 'Main stage' },
+    { id: 'merida-2',    title: 'Terms & Conditions',  note: 'Mexico debut' },
+    { id: 'festival',    title: 'Festival',            note: 'Live' }
+  ],
+
+  // Live: selected shows. `url` opens the Instagram post, `image` follows the cursor on hover.
+  live: [
+    { title: 'Make Sense', note: 'Festival / B2B Broken Hill', image: 'assets/media/photos/live-makesense.webp',
+      url: 'https://www.instagram.com/p/DaGFuL1iKav/' },
+    { title: 'Mérida, Yucatán', note: 'Mexico debut / Terms & Conditions', image: 'assets/media/photos/live-merida.webp',
+      url: 'https://www.instagram.com/p/Dew2TCWiMKP/' },
+    { title: 'San Luis Potosí', note: 'Mexico / Club Toxic', image: 'assets/media/photos/live-toxic.webp',
+      url: 'https://www.instagram.com/p/DfFrvE5AYyA/' },
+    { title: 'ZORKA', note: 'Russia', image: 'assets/media/video/zorka.webp' },
+    { title: 'K.O & Friends', note: 'Round 2', image: 'assets/media/photos/live-crowd.webp',
+      url: 'https://www.instagram.com/p/Dbql4xbCFjc/' }
+  ],
+
+  // the strip of photos you drag sideways (all from the press folder)
+  gallery: [['g-01', 854, 1280], ['g-02', 1400, 933], ['g-03', 933, 1400], ['g-04', 935, 1400], ['g-05', 933, 1400], ['g-06', 933, 1400], ['g-07', 1179, 786], ['g-08', 933, 1400], ['g-09', 854, 1280], ['g-10', 933, 1400]], // [file, width, height]
+
+  // K.O & Friends: his own night. The next round drives the countdown on the home page and on /friends/.
+  // Details of the next round come from its ticket page (go-out).
+  friends: {
+    about: "K.O's own night. Friends on the decks, the crowd right up against the booth and a disco ball overhead.",
+    image: 'assets/media/photos/live-crowd.webp', // TODO: swap for a real K.O & Friends photo
+    next: { round: 3, date: '2027-01-01', time: '23:59', venue: 'Room 48', address: 'King George 48, Tel Aviv',
+      lineup: ['Bonafique', 'K.O', 'Assaf Michael', 'Galina', 'Michael B2B Verso'],
+      tickets: 'https://www.go-out.co/event/1797506468894?ref=a33gi9i10a' },
+    past: [
+      { round: 1 },
+      { round: 2, url: 'https://www.instagram.com/p/Dbql4xbCFjc/' }
+    ]
+  },
 
   platforms: [
     { id: 'spotify',    name: 'Spotify',     url: 'https://open.spotify.com/artist/4dalkrTraIcooInb3IR0Di' },
@@ -22,6 +70,8 @@ window.KO = {
   ],
 
   releases: [
+    // links and artwork for 24H come from the daily sync
+    { title: '24H', artists: 'K.O', year: 2026, featured: true },
     // exact Spotify links and artwork confirmed against K.O (IL), artist 4dalkrTraIcooInb3IR0Di
     { title: 'Lights Out', artists: 'K.O', label: 'GDB Records', year: 2026, featured: true,
       cover: 'https://i.scdn.co/image/ab67616d0000b273ee6e72024db07a910b28a665',
@@ -71,13 +121,13 @@ window.KO = {
   ],
 
   // The 3D cube in the hero: faces 1-4 are the sides, 5 top, 6 bottom.
-  // Video faces play small square cuts (muted); tapping a face opens the `full` clip.
+  // `clip` is an id from `clips` above (plays its silent loop; tapping opens the full clip).
   cube: [
-    { video: 'assets/media/video/live-red-stage-cube.mp4', full: 'assets/media/video/live-red-stage.mp4', poster: 'assets/media/video/live-red-stage.webp' },
-    { video: 'assets/media/video/live-warehouse-cube.mp4', full: 'assets/media/video/live-warehouse.mp4', poster: 'assets/media/video/live-warehouse.webp' },
-    { video: 'assets/media/video/live-festival-crowd-cube.mp4', full: 'assets/media/video/live-festival-crowd.mp4', poster: 'assets/media/video/live-festival-crowd.webp' },
-    { video: 'assets/media/video/live-rooftop-cube.mp4', full: 'assets/media/video/live-rooftop.mp4', poster: 'assets/media/video/live-rooftop.webp' },
+    { clip: 'makesense' },
+    { clip: 'merida' },
+    { clip: 'zorka' },
+    { clip: 'lovers' },
     { logo: true },
-    { image: 'assets/media/photos/sq-hands-up.webp' }
+    { image: 'assets/media/photos/sq-ko.webp', full: 'assets/media/photos/g-01.webp' }
   ]
 };

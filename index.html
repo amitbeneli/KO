@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>K.O — DJ & Producer</title>
-  <meta name="description" content="K.O — Israeli DJ & producer. New releases, live sets, mixes and booking.">
+  <meta name="description" content="K.O — Israeli artist and producer. Indie Dance, House, Tech House. Releases, live, K.O & Friends and booking.">
   <meta name="theme-color" content="#070506">
   <link rel="canonical" href="https://ko.sako-mgmt.com/">
   <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
   <link rel="icon" href="assets/media/logo-ko.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/media/apple-touch-icon.png">
   <link rel="preload" href="assets/media/logo-ko.svg" as="image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "name": "K.O", "url": "https://ko.sako-mgmt.com/", "image": "https://ko.sako-mgmt.com/assets/media/og.jpg", "genre": ["House", "Electronic"], "description": "K.O is an Israeli DJ and producer.", "email": "K.O@sako-mgmt.com", "sameAs": ["https://open.spotify.com/artist/4dalkrTraIcooInb3IR0Di", "https://music.apple.com/il/artist/ko/1524847482", "https://www.beatport.com/artist/ko-il/1085079", "https://on.soundcloud.com/sedm5H5yJz75iUqP8", "https://www.youtube.com/@k.o4music", "https://www.deezer.com/en/artist/185522127", "https://www.instagram.com/k.omusic", "https://www.facebook.com/share/1C5k2kMW2U/"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "name": "K.O", "url": "https://ko.sako-mgmt.com/", "image": "https://ko.sako-mgmt.com/assets/media/og.jpg", "genre": ["Indie Dance", "House", "Tech House"], "description": "K.O is an Israeli artist and producer shaping a sound at the intersection of Indie Dance, House, Tech House and Deep Minimal Tech.", "email": "K.O@sako-mgmt.com", "sameAs": ["https://open.spotify.com/artist/4dalkrTraIcooInb3IR0Di", "https://music.apple.com/il/artist/ko/1524847482", "https://www.beatport.com/artist/ko-il/1085079", "https://on.soundcloud.com/sedm5H5yJz75iUqP8", "https://www.youtube.com/@k.o4music", "https://www.deezer.com/en/artist/185522127", "https://www.instagram.com/k.omusic", "https://www.facebook.com/share/1C5k2kMW2U/"]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..700&display=swap">
@@ -29,6 +29,11 @@
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+  <!-- opening shutter: lifts on load (pure CSS), drops again when leaving for another page -->
+  <div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i><img src="assets/media/logo-ko.svg" alt="" width="529" height="272"></div>
+  <noscript><style>.curtain{display:none}.reveal,.split .ch,.shot{opacity:1!important;transform:none!important;clip-path:none!important}</style></noscript>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="spot" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <!-- HERO -->
@@ -60,6 +65,11 @@
 
       <a class="now" id="nowPlaying" target="_blank" rel="noopener"></a>
 
+      <div class="hero-cta">
+        <a class="btn" href="#booking">Book K.O</a>
+        <a class="btn btn-ghost" id="heroFriends" href="friends/" data-nav></a>
+      </div>
+
       <nav class="platforms" id="heroPlatforms" aria-label="Listen on"></nav>
     </div>
 
@@ -68,10 +78,14 @@
 
   <!-- STICKY NAV -->
   <nav class="chips" id="chips" aria-label="Sections">
+    <a href="#about">About</a>
     <a href="#out-now">Out Now</a>
+    <a href="#live">Live</a>
+    <a href="#gallery">Photos</a>
+    <a href="#friends">K.O &amp; Friends</a>
     <a href="#releases">Releases</a>
     <a href="#mixes">Mixes</a>
-    <a href="#booking">Booking</a>
+    <a href="#booking" class="chip-cta">Booking</a>
   </nav>
 
   <noscript>
@@ -79,25 +93,64 @@
   </noscript>
 
   <main>
+    <section id="about" class="section">
+      <h2 class="section-head" data-split>About</h2>
+      <div class="about">
+        <div class="about-copy">
+          <p class="about-text" id="aboutText"></p>
+          <p class="about-more reveal" id="aboutMore"></p>
+          <dl class="facts reveal" id="facts"></dl>
+          <a class="link-arrow reveal" href="#booking">Book K.O</a>
+        </div>
+        <figure class="about-fig reveal" aria-hidden="true">
+          <span class="about-ring"></span>
+          <img data-drift="-46" src="assets/media/photos/ko-cutout.webp" alt="" width="1049" height="1300" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <div class="marquee" id="marquee1" aria-hidden="true"></div>
+
     <section id="out-now" class="section">
-      <h2 class="section-head reveal">Out Now</h2>
+      <h2 class="section-head" data-split>Out Now</h2>
       <div class="featured" id="featured"></div>
     </section>
 
+    <section id="live" class="section">
+      <h2 class="section-head" data-split>Live</h2>
+      <div class="reel" id="reel"></div>
+      <div class="live" id="liveList"></div>
+      <p class="also reveal" id="alsoPlayed"></p>
+    </section>
+
+    <section id="gallery" class="section section-bleed" aria-label="Photos">
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section id="friends" class="section">
+      <h2 class="section-head" data-split>K.O &amp; Friends</h2>
+      <a class="fr reveal" id="friendsCard" href="friends/" data-nav></a>
+    </section>
+
+    <div class="marquee marquee-rev" id="marquee2" aria-hidden="true"></div>
+
     <section id="releases" class="section">
-      <h2 class="section-head reveal">Latest Releases</h2>
+      <h2 class="section-head" data-split>Latest Releases</h2>
       <div class="grid" id="releaseGrid"></div>
     </section>
 
     <section id="mixes" class="section">
-      <h2 class="section-head reveal">Mixes</h2>
+      <h2 class="section-head" data-split>Mixes</h2>
       <div class="mixes" id="mixList"></div>
     </section>
 
     <section id="booking" class="section">
       <div class="booking reveal">
-        <h2>Booking / MGMT</h2>
+        <small class="booking-kicker" id="bookingKicker"></small>
+        <h2 data-split>Book K.O</h2>
+        <a class="btn booking-btn" id="bookingBtn">Send a booking request</a>
         <a class="booking-mail" id="bookingMail"></a>
+        <a class="link-arrow" id="pressKit" target="_blank" rel="noopener">Press kit (PDF)</a>
       </div>
     </section>
   </main>
@@ -107,6 +160,8 @@
     <nav class="platforms platforms-sm" id="footPlatforms" aria-label="Social"></nav>
     <p>© <span id="year"></span> K.O. All rights reserved.</p>
   </footer>
+
+  <a class="fab" id="fab" href="#booking">Book K.O</a>
 
   <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Live clip" hidden>
@@ -119,5 +174,6 @@
   <script src="assets/js/content.js"></script>
   <script src="assets/js/auto-releases.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/fx.js"></script>
 </body>
 </html>
