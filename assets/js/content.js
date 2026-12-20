@@ -16,7 +16,7 @@ window.KO = {
   booking: 'Clubs / Festivals / Private events / Worldwide',
   pressKit: 'assets/media/ko-press-kit.pdf',
 
-  // Live clips. `id` names the files in assets/media/video: <id>-loop.mp4/.webm (silent preview),
+  // Live clips: they stand in the ring at the top of the page and in the Live reel. `id` names the files in assets/media/video: <id>-loop.mp4/.webm (silent preview),
   // <id>.mp4 (opens with sound in the viewer) and <id>.webp (poster).
   clips: [
     { id: 'makesense',   title: 'Make Sense',          note: 'Festival / B2B Broken Hill' },
@@ -118,16 +118,5 @@ window.KO = {
   mixes: [
     { title: 'Maccabi Podcast', by: 'By K.O', image: 'assets/media/covers/maccabi-podcast.webp',
       url: 'https://soundcloud.com/search?q=Maccabi%20Podcast%20K.O' } // the sync swaps in the episode link
-  ],
-
-  // The 3D cube in the hero: faces 1-4 are the sides, 5 top, 6 bottom.
-  // `clip` is an id from `clips` above (plays its silent loop; tapping opens the full clip).
-  cube: [
-    { clip: 'makesense' },
-    { clip: 'merida' },
-    { clip: 'zorka' },
-    { clip: 'lovers' },
-    { logo: true },
-    { image: 'assets/media/photos/sq-ko.webp', full: 'assets/media/photos/g-01.webp' }
   ]
 };

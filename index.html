@@ -47,21 +47,8 @@
     <div class="hero-inner">
       <div class="logo-wrap"><img class="logo" src="assets/media/logo-ko.svg" alt="K.O" width="529" height="272" fetchpriority="high"></div>
 
-      <!-- the cube sits inside a camera-style screen: corner marks, REC, running timecode -->
-      <div class="screen" id="screen">
-        <div class="screen-fx" aria-hidden="true"></div>
-        <div class="cube-stage" id="cubeStage" role="button" tabindex="0" aria-label="Live clips. Drag to spin, tap a face to watch">
-          <div class="cube" id="cube"></div>
-          <div class="cube-floor" aria-hidden="true"></div>
-        </div>
-        <div class="hud" aria-hidden="true">
-          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-          <span class="hud-tl"><b class="rec"></b>REC</span>
-          <span class="hud-tr">K.O / Live</span>
-          <span class="hud-bl" id="timecode">00:00:00:00</span>
-          <span class="hud-br">Cam 01</span>
-        </div>
-      </div>
+      <!-- live clips side by side: swipe or tap a side clip to move, tap the middle one to watch -->
+      <div class="deck" id="deck" role="group" aria-label="Live clips"></div>
 
       <a class="now" id="nowPlaying" target="_blank" rel="noopener"></a>
 
