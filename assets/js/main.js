@@ -179,7 +179,6 @@
   $('#liveList').innerHTML = D.live.map((l, i) => {
     const tag = l.url ? `a href="${l.url}" ${ext}` : 'div';
     return `<${tag} class="live-row reveal" style="--d:${i * 60}ms" data-img="${l.image || ''}">
-      <span class="live-n">${String(i + 1).padStart(2, '0')}</span>
       ${l.image ? `<img class="live-thumb" src="${l.image}" alt="" loading="lazy" width="96" height="96">` : ''}
       <span class="live-main"><b>${esc(l.title)}</b><small>${esc(l.note || '')}</small></span>
       ${l.url ? `<span class="arrow">${ARROW}</span>` : ''}
@@ -219,107 +218,69 @@
   if (D.pressKit) $('#pressKit').href = D.pressKit; else $('#pressKit').remove();
   $('#year').textContent = new Date().getFullYear();
 
-  /* ---------- 3D cube, balanced on one corner so it reads as a pyramid ---------- */
-  const ROT = ['rotateY(0deg)', 'rotateY(90deg)', 'rotateY(180deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
-  const cube = $('#cube'), stage = $('#cubeStage');
-  cube.classList.add('exploded');
-  cube.innerHTML = D.cube.map((f, i) => {
-    let inner;
-    if (f.clip) { f.video = `${VID}${f.clip}-loop.mp4`; f.full = `${VID}${f.clip}.mp4`; f.poster = `${VID}${f.clip}.webp`; }
-    if (f.video) inner = `<video poster="${f.poster}" muted loop playsinline preload="none">${sources(f.video)}</video>`;
-    else if (f.logo) inner = `<img src="assets/media/logo-ko.svg" alt="" width="529" height="272">`;
-    else inner = `<img src="${f.image}" alt="" width="640" height="640">`;
-    const data = f.video ? `data-video="${f.full || f.video}" data-poster="${f.poster}"` : f.image ? `data-image="${f.full || f.image}"` : '';
-    return `<div class="face${f.logo ? ' face-logo' : ''}" style="--rot:${ROT[i]};transition-delay:${i * 90}ms" ${data}>${inner}</div>`;
-  }).join('');
-  const CORNER = 'rotateX(-35.264deg) rotateZ(45deg)'; // stand the cube on a corner: its body diagonal becomes vertical
-  const faces = [...cube.children].map((f, i) => ({
-    v: f.querySelector('video'),
-    n: new DOMMatrix(CORNER + ' ' + ROT[i]).transformPoint(new DOMPoint(0, 0, 1, 0)) // face normal before the spin
-  }));
-  // turn each face's picture (in 90deg steps, so it still fills the face) to read upright on the tilted cube
-  [...cube.children].forEach((f, i) => {
-    const m = new DOMMatrix('rotateX(-35.264deg) rotateZ(45deg) ' + ROT[i]);
-    const ux = m.transformPoint(new DOMPoint(1, 0, 0, 0)).y, uy = m.transformPoint(new DOMPoint(0, 1, 0, 0)).y;
-    let best = 0, bestY = Infinity;
-    for (const deg of [0, 90, 180, 270]) {
-      const r = deg * Math.PI / 180, upY = Math.sin(r) * ux - Math.cos(r) * uy; // screen y of the picture's top
-      if (upY < bestY - 1e-6) { bestY = upY; best = deg; }
-    }
-    const media = f.querySelector('video, img');
-    if (media && best) media.style.transform = `rotate(${best}deg)`;
-  });
-  faces.forEach(f => f.v && (f.v.muted = true));
-  // play only faces turned toward the viewer (at most three on a corner-standing cube)
-  const syncFaces = () => {
-    const sy = Math.sin(ry * Math.PI / 180), cy = Math.cos(ry * Math.PI / 180);
-    const sx = Math.sin(rx * Math.PI / 180), cx = Math.cos(rx * Math.PI / 180);
-    faces.forEach(f => {
-    if (!f.v) return;
-    const z = f.n.y * sx + (-f.n.x * sy + f.n.z * cy) * cx; // z of rotateX(rx) rotateY(ry) applied to the normal
-    const facing = z > 0.05;
-    if (facing && f.v.paused) f.v.play().catch(() => {});
-    else if (!facing && !f.v.paused) f.v.pause();
+  /* ---------- hero wall: every live clip stands as a tall screen, one is lit at a time ---------- */
+  const wall = $('#wall'), hero = $('.hero'), bars = $('#wallBars'), cap = $('#wallCap');
+  wall.innerHTML = D.clips.map((c, i) => `
+    <button class="col" style="--i:${i}" data-video="${VID}${c.id}.mp4" data-poster="${VID}${c.id}.webp" aria-label="Play ${esc(c.title)} clip">
+      <video poster="${VID}${c.id}.webp" muted loop playsinline preload="none">${sources(`${VID}${c.id}-loop.mp4`)}</video>
+    </button>`).join('');
+  bars.innerHTML = D.clips.map(c => `<button aria-label="Show ${esc(c.title)}"><i></i></button>`).join('');
+  const cols = [...wall.children].map(el => ({ el, v: el.querySelector('video') }));
+  const CN = cols.length, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = matchMedia('(min-width: 760px)'), mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const HOLD = 3600;
+  let cur = -1, timer = 0, downX = null, moved = 0, held = false;
+  const go = n => {
+    cur = ((n % CN) + CN) % CN;
+    cols.forEach((c, i) => {
+      const on = i === cur;
+      c.el.classList.toggle('on', on);
+      c.v.muted = true;
+      // on a wide screen the whole wall plays, on a phone only the clip on screen
+      if (on || (wide.matches && !reduce)) c.v.play().catch(() => {}); else c.v.pause();
+      bars.children[i].classList.toggle('on', on);
     });
+    const c = D.clips[cur];
+    cap.innerHTML = `<b>${esc(c.title)}</b>${c.note ? `<small>${esc(c.note)}</small>` : ''}`;
+    cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
   };
-
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let rx = -6, ry = 30, vx = 0, vy = reduce ? 0 : 9; // intro whip, eases down to cruise speed
-  const cruise = reduce ? 0 : .22;
-  let dragging = false, moved = 0, lx = 0, ly = 0, last = performance.now();
-
-  setTimeout(() => cube.classList.remove('exploded'), 250);
-
-  const tc = $('#timecode'), t0 = performance.now(); let lastF = -1;
-  // the cube reacts: scrolling whips it round and pulls its faces apart, the pointer tilts it
-  const hero = $('.hero'), screen = $('#screen');
-  let lastY = scrollY, burst = -1, py = 0;
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches)
-    addEventListener('pointermove', e => { py = e.clientY / innerHeight - .5; }, { passive: true });
-  const tick = now => {
-    const dt = Math.min(48, now - last) / 16.67; last = now;
-    if (!dragging) {
-      vy += (cruise - vy) * .02 * dt;
-      vx += ((-6 + Math.sin(now / 2600) * 6 - py * 18 - rx) * .002 - vx * .06) * dt;
-      ry += vy * dt; rx += vx * dt;
-    }
-    const y = scrollY, dy = y - lastY; lastY = y;
-    if (!reduce && dy) vy = Math.max(-14, Math.min(14, vy + dy * .035));
-    const sp = Math.min(1, Math.max(0, y / (hero.offsetHeight || 1)));
-    const b = reduce ? 0 : Math.round(sp * 100) / 100;
-    if (b !== burst) {
-      burst = b;
-      cube.style.setProperty('--burst', `calc(var(--s) * ${(b * .9).toFixed(2)})`);
-      screen.style.setProperty('--sp', b);
-    }
-    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) ${CORNER}`;
-    // camera timecode, 25 fps
-    const f = Math.floor((now - t0) / 40), p2 = n => String(n).padStart(2, '0');
-    if (f !== lastF) { lastF = f; tc.textContent = `${p2(Math.floor(f / 90000) % 24)}:${p2(Math.floor(f / 1500) % 60)}:${p2(Math.floor(f / 25) % 60)}:${p2(f % 25)}`; }
-    syncFaces();
-    requestAnimationFrame(tick);
+  const auto = () => {
+    clearInterval(timer);
+    bars.classList.toggle('run', !reduce && !held);
+    if (!reduce && !held) timer = setInterval(() => { if (scrollY < hero.offsetHeight && !document.hidden) go(cur + 1); }, HOLD);
   };
-  requestAnimationFrame(tick);
-
-  stage.addEventListener('pointerdown', e => {
-    dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; vx = vy = 0;
+  const pick = n => { go(n); auto(); };
+  bars.style.setProperty('--hold', HOLD + 'ms');
+  go(0); auto();
+  wide.addEventListener('change', () => go(cur));
+  if (mouse) {
+    cols.forEach((c, i) => c.el.addEventListener('pointerenter', () => { held = true; pick(i); }));
+    wall.addEventListener('pointerleave', () => { held = false; auto(); });
+  }
+  [...bars.children].forEach((b, i) => b.addEventListener('click', () => pick(i)));
+  wall.addEventListener('pointerdown', e => { downX = e.clientX; moved = 0; });
+  addEventListener('pointermove', e => { if (downX !== null) moved = e.clientX - downX; });
+  const release = () => {
+    if (downX === null) return;
+    downX = null;
+    if (!mouse && Math.abs(moved) > 40) pick(cur + (moved < 0 ? 1 : -1));
+  };
+  addEventListener('pointerup', release); addEventListener('pointercancel', release);
+  wall.addEventListener('click', e => {
+    const i = cols.findIndex(c => c.el === e.target.closest('.col'));
+    if (i < 0 || Math.abs(moved) > 40) return;
+    openFrom(cols[wide.matches ? i : cur].el);
   });
-  addEventListener('pointermove', e => {
-    if (!dragging) return;
-    const dx = e.clientX - lx, dy = e.clientY - ly;
-    moved += Math.abs(dx) + Math.abs(dy);
-    ry += dx * .45; rx = Math.max(-25, Math.min(25, rx - dy * .3));
-    vy = dx * .45; vx = -dy * .2;
-    lx = e.clientX; ly = e.clientY;
-  });
-  addEventListener('pointerup', e => {
-    if (!dragging) return;
-    dragging = false;
-    if (moved < 8) {
-      const face = e.target.closest && e.target.closest('.face');
-      if (face) openFrom(face);
-    }
-  });
+  wall.addEventListener('keydown', e => { if (e.key === 'ArrowRight') pick(cur + 1); else if (e.key === 'ArrowLeft') pick(cur - 1); });
+  // the wall sinks and darkens as the page scrolls away from it
+  if (!reduce) {
+    let sp = -1;
+    const onScroll = () => {
+      const p = Math.round(Math.min(1, Math.max(0, scrollY / (hero.offsetHeight || 1))) * 100) / 100;
+      if (p !== sp) { sp = p; hero.style.setProperty('--sp', p); }
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
 
   /* ---------- lightbox: always starts muted ---------- */
   const lb = $('#lightbox'), frame = $('#lbFrame'), sound = $('#lbSound');
@@ -358,11 +319,6 @@
       items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     }
   });
-  // keyboard: Enter on the cube opens the first live clip
-  stage.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFrom(cube.querySelector('.face[data-video]')); }
-  });
-
   /* ---------- active chip ---------- */
   const chips = [...document.querySelectorAll('#chips a')];
   const secIo = new IntersectionObserver(entries => entries.forEach(en => {
