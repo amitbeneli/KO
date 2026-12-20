@@ -4,10 +4,15 @@ Static, no build step. **Live at https://ko.sako-mgmt.com/** (GitHub Pages; also
 
 Run locally: `python3 -m http.server` in this folder.
 
-- **All content** lives in `assets/js/content.js`. Adding a release means adding one object to `releases` (`featured: true` puts it in OUT NOW; `cover: null` shows a branded placeholder).
-- Lines marked `TODO` in `content.js` still need real links or artwork (per-track links, YouTube set links, covers for Dont Push It / Dance Floor / Just Grooving).
-- Videos in `assets/media/video` ship as MP4 (Safari/iOS) + WebM. They autoplay **muted**; the lightbox has a "Sound on" button.
-- The logo (`assets/media/logo-ko.png`) was cut out of a screenshot of the old site. Swap in the original transparent file when available.
+- **Pages:** the home page (`index.html`) and K.O & Friends (`friends/index.html`).
+- **All content** lives in `assets/js/content.js`: bio, played/supported lists, live clips, shows, the photo strip, and `friends.next` (round, date, time, venue, line-up, ticket link) which drives the countdown on both pages.
+- **Motion** shared by both pages is in `assets/js/fx.js` (shutter between pages, letter-by-letter headings, running bands, pointer light, tilt, drag strips, countdown). Everything is switched off for visitors who ask for reduced motion.
+- **Live clips:** each id in `clips` needs three files in `assets/media/video`: `<id>-loop.mp4` + `<id>-loop.webm` (silent 8s preview, 360x640), `<id>.mp4` (720x1280 with sound, opens in the viewer) and `<id>.webp` (poster).
+- Photos, clips and the press kit come from K.O's press folder, used with the photographers' permission.
+- Releases: Adding a release means adding one object to `releases` (`featured: true` puts it in OUT NOW; `cover: null` shows a branded placeholder).
+- Lines marked `TODO` in `content.js` still need real material (a K.O & Friends photo; covers for the edits arrive through the sync inbox).
+- Clips autoplay **muted**; the viewer has a "Sound on" button.
+- The logo was cut out of a screenshot of the old site. Swap in the original transparent file when available.
 - Platform icons: Simple Icons (CC0), bundled in `assets/js/icons.js`.
 
 ## Daily release sync

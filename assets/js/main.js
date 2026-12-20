@@ -7,6 +7,7 @@
   const PLAY = '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
   // MP4 for Safari/iOS, WebM fallback for browsers without H.264
   const sources = src => `<source src="${src}" type="video/mp4"><source src="${src.replace(/\.mp4$/, '.webm')}" type="video/webm">`;
+  const VID = 'assets/media/video/';
   const ARROW = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   const norm = t => String(t).toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z0-9]/g, '');
 
@@ -120,7 +121,7 @@
   }
 
   $('#releaseGrid').innerHTML = D.releases.filter(r => r.latest || !r.featured).slice(0, 12).map((r, i) => `
-    <article class="rel reveal" style="transition-delay:${i * 70}ms">
+    <article class="rel reveal" style="--d:${i * 70}ms">
       <a class="cover" href="${mainLink(r)}" ${ext} aria-label="Listen to ${esc(r.title)}">${cover(r)}<span class="play">${PLAY}</span></a>
       <h3>${esc(r.title)}</h3>
       <p>${esc(r.subtitle || r.artists)}</p>
@@ -149,9 +150,73 @@
       <span class="arrow">${ARROW}</span>
     </a>`).join('');
 
+  /* ---------- about ---------- */
+  // each word lights up as the paragraph scrolls through the screen (fx.js drives it)
+  $('#aboutText').innerHTML = D.bio.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ');
+  $('#aboutText').setAttribute('aria-label', D.bio);
+  $('#aboutMore').textContent = D.bioMore || '';
+  $('#facts').innerHTML = [['Played', D.played], ['Supported by', D.support]].filter(x => x[1] && x[1].length)
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v.map(x => `<span>${esc(x)}</span>`).join(' <i>/</i> ')}</dd></div>`).join('');
+
+  const band = list => { const row = list.map(t => `<span>${esc(t)}</span>`).join('<i></i>') + '<i></i>'; return `<div class="marquee-track">${row}${row}</div>`; };
+  $('#marquee1').innerHTML = band(D.support.length ? D.support : D.played);
+  $('#marquee2').innerHTML = band(D.played);
+
+  /* ---------- live: clips reel + shows ---------- */
+  $('#reel').innerHTML = D.clips.map((c, i) => `
+    <button class="clip reveal" style="--d:${i * 60}ms" data-video="${VID}${c.id}.mp4" data-poster="${VID}${c.id}.webp" aria-label="Play ${esc(c.title)} clip">
+      <video poster="${VID}${c.id}.webp" muted loop playsinline preload="none">${sources(`${VID}${c.id}-loop.mp4`)}</video>
+      <span class="clip-cap"><b>${esc(c.title)}</b><small>${esc(c.note || '')}</small></span>
+      <span class="clip-play">${PLAY}</span>
+    </button>`).join('');
+  // a clip plays only while it is on screen
+  const clipIo = new IntersectionObserver(es => es.forEach(en => {
+    const v = en.target.querySelector('video');
+    if (en.isIntersecting) v.play().catch(() => {}); else v.pause();
+  }), { threshold: .35 });
+  document.querySelectorAll('.clip').forEach(c => { c.querySelector('video').muted = true; clipIo.observe(c); c.addEventListener('click', () => { if (!c.closest('.dragged')) openFrom(c); }); });
+
+  $('#liveList').innerHTML = D.live.map((l, i) => {
+    const tag = l.url ? `a href="${l.url}" ${ext}` : 'div';
+    return `<${tag} class="live-row reveal" style="--d:${i * 60}ms" data-img="${l.image || ''}">
+      <span class="live-n">${String(i + 1).padStart(2, '0')}</span>
+      ${l.image ? `<img class="live-thumb" src="${l.image}" alt="" loading="lazy" width="96" height="96">` : ''}
+      <span class="live-main"><b>${esc(l.title)}</b><small>${esc(l.note || '')}</small></span>
+      ${l.url ? `<span class="arrow">${ARROW}</span>` : ''}
+    </${tag.split(' ')[0]}>`;
+  }).join('');
+  const listed = D.live.map(l => norm(l.title));
+  const also = D.played.filter(x => !listed.includes(norm(x)) && !/terms/i.test(x));
+  if (also.length) $('#alsoPlayed').innerHTML = `<b>Also played</b> ${also.map(x => `<span>${esc(x)}</span>`).join(' <i>/</i> ')}`;
+
+  /* ---------- photo strip ---------- */
+  $('#strip').innerHTML = D.gallery.map(([g, w, h], i) => `
+    <button class="shot" style="--d:${(i % 4) * 70}ms; aspect-ratio:${w}/${h}" data-image="assets/media/photos/${g}.webp" aria-label="Open photo ${i + 1}">
+      <img src="assets/media/photos/${g}.webp" alt="K.O" width="${w}" height="${h}" loading="lazy" draggable="false">
+    </button>`).join('');
+  document.querySelectorAll('.shot').forEach(b => b.addEventListener('click', () => { if (!b.closest('.dragged')) openFrom(b); }));
+
+  /* ---------- K.O & Friends ---------- */
+  const F = D.friends, N = F.next;
+  const fDate = N.date.split('-').reverse().join('.');
+  const fIso = `${N.date}T${N.time || '00:00'}:00+02:00`;
+  $('#heroFriends').innerHTML = `K.O &amp; Friends <i>/</i> Round ${N.round} <i>/</i> ${fDate.slice(0, 5)}`;
+  $('#friendsCard').innerHTML = `
+    <span class="fr-bg" data-drift="-34" style="background-image:url('${F.image}')"></span>
+    <span class="fr-num" aria-hidden="true">${String(N.round).padStart(2, '0')}</span>
+    <small>K.O presents</small>
+    <strong class="fr-title">K.O &amp; Friends</strong>
+    <span class="fr-meta">Round ${N.round}<i>/</i>${fDate}${N.venue ? `<i>/</i>${esc(N.venue)}` : ''}</span>
+    <span class="count" data-countdown="${fIso}"><span><b data-u="d">00</b>Days</span><span><b data-u="h">00</b>Hrs</span><span><b data-u="m">00</b>Min</span><span><b data-u="s">00</b>Sec</span></span>
+    <span class="btn">Enter Round ${N.round}</span>`;
+
   /* ---------- booking / footer ---------- */
+  const mailto = `mailto:${D.email}?subject=${encodeURIComponent('Booking request: K.O')}&body=${encodeURIComponent('Event / venue:\nCity & country:\nDate:\nSet length:\nBudget:\n')}`;
   $('#bookingMail').href = 'mailto:' + D.email;
   $('#bookingMail').textContent = D.email;
+  $('#bookingBtn').href = mailto;
+  $('#bookingKicker').textContent = D.booking || '';
+  if (D.pressKit) $('#pressKit').href = D.pressKit; else $('#pressKit').remove();
   $('#year').textContent = new Date().getFullYear();
 
   /* ---------- 3D cube, balanced on one corner so it reads as a pyramid ---------- */
@@ -160,10 +225,11 @@
   cube.classList.add('exploded');
   cube.innerHTML = D.cube.map((f, i) => {
     let inner;
+    if (f.clip) { f.video = `${VID}${f.clip}-loop.mp4`; f.full = `${VID}${f.clip}.mp4`; f.poster = `${VID}${f.clip}.webp`; }
     if (f.video) inner = `<video poster="${f.poster}" muted loop playsinline preload="none">${sources(f.video)}</video>`;
     else if (f.logo) inner = `<img src="assets/media/logo-ko.svg" alt="" width="529" height="272">`;
     else inner = `<img src="${f.image}" alt="" width="640" height="640">`;
-    const data = f.video ? `data-video="${f.full || f.video}" data-poster="${f.poster}"` : f.image ? `data-image="${f.image.replace('sq-', '')}"` : '';
+    const data = f.video ? `data-video="${f.full || f.video}" data-poster="${f.poster}"` : f.image ? `data-image="${f.full || f.image}"` : '';
     return `<div class="face${f.logo ? ' face-logo' : ''}" style="--rot:${ROT[i]};transition-delay:${i * 90}ms" ${data}>${inner}</div>`;
   }).join('');
   const CORNER = 'rotateX(-35.264deg) rotateZ(45deg)'; // stand the cube on a corner: its body diagonal becomes vertical
@@ -205,12 +271,26 @@
   setTimeout(() => cube.classList.remove('exploded'), 250);
 
   const tc = $('#timecode'), t0 = performance.now(); let lastF = -1;
+  // the cube reacts: scrolling whips it round and pulls its faces apart, the pointer tilts it
+  const hero = $('.hero'), screen = $('#screen');
+  let lastY = scrollY, burst = -1, py = 0;
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+    addEventListener('pointermove', e => { py = e.clientY / innerHeight - .5; }, { passive: true });
   const tick = now => {
     const dt = Math.min(48, now - last) / 16.67; last = now;
     if (!dragging) {
       vy += (cruise - vy) * .02 * dt;
-      vx += ((-6 + Math.sin(now / 2600) * 6 - rx) * .002 - vx * .06) * dt;
+      vx += ((-6 + Math.sin(now / 2600) * 6 - py * 18 - rx) * .002 - vx * .06) * dt;
       ry += vy * dt; rx += vx * dt;
+    }
+    const y = scrollY, dy = y - lastY; lastY = y;
+    if (!reduce && dy) vy = Math.max(-14, Math.min(14, vy + dy * .035));
+    const sp = Math.min(1, Math.max(0, y / (hero.offsetHeight || 1)));
+    const b = reduce ? 0 : Math.round(sp * 100) / 100;
+    if (b !== burst) {
+      burst = b;
+      cube.style.setProperty('--burst', `calc(var(--s) * ${(b * .9).toFixed(2)})`);
+      screen.style.setProperty('--sp', b);
     }
     cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) ${CORNER}`;
     // camera timecode, 25 fps
@@ -247,7 +327,7 @@
     const { video, poster, image } = el.dataset;
     if (!video && !image) return;
     frame.innerHTML = video
-      ? `<video poster="${poster}" muted autoplay loop playsinline controls>${sources(video)}</video>`
+      ? `<video poster="${poster}" src="${video}" muted autoplay loop playsinline controls></video>`
       : `<img src="${image}" alt="">`;
     sound.hidden = !video;
     sound.textContent = 'Sound on';
@@ -283,12 +363,6 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFrom(cube.querySelector('.face[data-video]')); }
   });
 
-  /* ---------- reveal on scroll ---------- */
-  const io = new IntersectionObserver(entries => entries.forEach(en => {
-    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-  }), { threshold: .15 });
-  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
   /* ---------- active chip ---------- */
   const chips = [...document.querySelectorAll('#chips a')];
   const secIo = new IntersectionObserver(entries => entries.forEach(en => {
@@ -299,5 +373,5 @@
       if (on) c.parentNode.scrollTo({ left: c.offsetLeft - (c.parentNode.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
     });
   }), { rootMargin: '-45% 0px -50% 0px' });
-  document.querySelectorAll('main section').forEach(s => secIo.observe(s));
+  document.querySelectorAll('main section[id]').forEach(s => secIo.observe(s));
 })();
