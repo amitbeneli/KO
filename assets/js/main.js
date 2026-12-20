@@ -218,45 +218,69 @@
   if (D.pressKit) $('#pressKit').href = D.pressKit; else $('#pressKit').remove();
   $('#year').textContent = new Date().getFullYear();
 
-  /* ---------- hero deck: live clips side by side, the middle one plays big ---------- */
-  const deck = $('#deck'), hero = $('.hero');
-  deck.innerHTML = D.clips.map(c => `
-    <button class="card" data-video="${VID}${c.id}.mp4" data-poster="${VID}${c.id}.webp" aria-label="Play ${esc(c.title)} clip">
+  /* ---------- hero wall: every live clip stands as a tall screen, one is lit at a time ---------- */
+  const wall = $('#wall'), hero = $('.hero'), bars = $('#wallBars'), cap = $('#wallCap');
+  wall.innerHTML = D.clips.map((c, i) => `
+    <button class="col" style="--i:${i}" data-video="${VID}${c.id}.mp4" data-poster="${VID}${c.id}.webp" aria-label="Play ${esc(c.title)} clip">
       <video poster="${VID}${c.id}.webp" muted loop playsinline preload="none">${sources(`${VID}${c.id}-loop.mp4`)}</video>
-      <span class="card-cap"><b>${esc(c.title)}</b><small>${esc(c.note || '')}</small></span>
     </button>`).join('');
-  const cards = [...deck.children].map(el => ({ el, v: el.querySelector('video') }));
-  const CN = cards.length, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = 0, timer = 0, downX = null, moved = 0;
-  const place = () => cards.forEach((c, i) => {
-    let o = i - cur; if (o > CN / 2) o -= CN; if (o < -CN / 2) o += CN; // shortest way round
-    c.o = o;
-    c.el.style.setProperty('--o', o); c.el.style.setProperty('--ab', Math.abs(o));
-    c.el.style.zIndex = 10 - Math.abs(o);
-    c.el.classList.toggle('front', o === 0);
-    c.el.classList.toggle('off', Math.abs(o) > 2);
-    c.el.tabIndex = Math.abs(o) > 2 ? -1 : 0;
-    c.v.muted = true;
-    if (Math.abs(o) <= 1) c.v.play().catch(() => {}); else c.v.pause();
-  });
-  const go = n => { cur = ((n % CN) + CN) % CN; place(); };
-  const auto = () => { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (scrollY < hero.offsetHeight && !document.hidden) go(cur + 1); }, 3400); };
-  place(); auto();
-  deck.addEventListener('pointerdown', e => { downX = e.clientX; moved = 0; });
+  bars.innerHTML = D.clips.map(c => `<button aria-label="Show ${esc(c.title)}"><i></i></button>`).join('');
+  const cols = [...wall.children].map(el => ({ el, v: el.querySelector('video') }));
+  const CN = cols.length, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = matchMedia('(min-width: 760px)'), mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const HOLD = 3600;
+  let cur = -1, timer = 0, downX = null, moved = 0, held = false;
+  const go = n => {
+    cur = ((n % CN) + CN) % CN;
+    cols.forEach((c, i) => {
+      const on = i === cur;
+      c.el.classList.toggle('on', on);
+      c.v.muted = true;
+      // on a wide screen the whole wall plays, on a phone only the clip on screen
+      if (on || (wide.matches && !reduce)) c.v.play().catch(() => {}); else c.v.pause();
+      bars.children[i].classList.toggle('on', on);
+    });
+    const c = D.clips[cur];
+    cap.innerHTML = `<b>${esc(c.title)}</b>${c.note ? `<small>${esc(c.note)}</small>` : ''}`;
+    cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+  };
+  const auto = () => {
+    clearInterval(timer);
+    bars.classList.toggle('run', !reduce && !held);
+    if (!reduce && !held) timer = setInterval(() => { if (scrollY < hero.offsetHeight && !document.hidden) go(cur + 1); }, HOLD);
+  };
+  const pick = n => { go(n); auto(); };
+  bars.style.setProperty('--hold', HOLD + 'ms');
+  go(0); auto();
+  wide.addEventListener('change', () => go(cur));
+  if (mouse) {
+    cols.forEach((c, i) => c.el.addEventListener('pointerenter', () => { held = true; pick(i); }));
+    wall.addEventListener('pointerleave', () => { held = false; auto(); });
+  }
+  [...bars.children].forEach((b, i) => b.addEventListener('click', () => pick(i)));
+  wall.addEventListener('pointerdown', e => { downX = e.clientX; moved = 0; });
   addEventListener('pointermove', e => { if (downX !== null) moved = e.clientX - downX; });
   const release = () => {
     if (downX === null) return;
     downX = null;
-    if (Math.abs(moved) > 40) { go(cur + (moved < 0 ? 1 : -1)); auto(); }
+    if (!mouse && Math.abs(moved) > 40) pick(cur + (moved < 0 ? 1 : -1));
   };
   addEventListener('pointerup', release); addEventListener('pointercancel', release);
-  // tap the middle clip to watch it, tap a side clip to bring it to the middle
-  deck.addEventListener('click', e => {
-    const i = cards.findIndex(c => c.el === e.target.closest('.card'));
+  wall.addEventListener('click', e => {
+    const i = cols.findIndex(c => c.el === e.target.closest('.col'));
     if (i < 0 || Math.abs(moved) > 40) return;
-    if (i === cur) openFrom(cards[i].el); else { go(i); auto(); }
+    openFrom(cols[wide.matches ? i : cur].el);
   });
-  deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(cur + 1); auto(); } else if (e.key === 'ArrowLeft') { go(cur - 1); auto(); } });
+  wall.addEventListener('keydown', e => { if (e.key === 'ArrowRight') pick(cur + 1); else if (e.key === 'ArrowLeft') pick(cur - 1); });
+  // the wall sinks and darkens as the page scrolls away from it
+  if (!reduce) {
+    let sp = -1;
+    const onScroll = () => {
+      const p = Math.round(Math.min(1, Math.max(0, scrollY / (hero.offsetHeight || 1))) * 100) / 100;
+      if (p !== sp) { sp = p; hero.style.setProperty('--sp', p); }
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
 
   /* ---------- lightbox: always starts muted ---------- */
   const lb = $('#lightbox'), frame = $('#lbFrame'), sound = $('#lbSound');

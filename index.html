@@ -38,26 +38,26 @@
 
   <!-- HERO -->
   <header class="hero" id="top">
-    <div class="hero-bg" aria-hidden="true">
-      <div class="hero-glow"></div>
-      <div class="hero-photo"></div>
-      <div class="hero-beams"><i></i><i></i><i></i></div>
-    </div>
+    <!-- wall of live clips behind everything: one is lit at a time, hover or swipe to pick, tap to watch -->
+    <div class="wall" id="wall" role="group" aria-label="Live clips"></div>
 
     <div class="hero-inner">
       <div class="logo-wrap"><img class="logo" src="assets/media/logo-ko.svg" alt="K.O" width="529" height="272" fetchpriority="high"></div>
 
-      <!-- live clips side by side: swipe or tap a side clip to move, tap the middle one to watch -->
-      <div class="deck" id="deck" role="group" aria-label="Live clips"></div>
-
-      <a class="now" id="nowPlaying" target="_blank" rel="noopener"></a>
-
-      <div class="hero-cta">
-        <a class="btn" href="#booking">Book K.O</a>
-        <a class="btn btn-ghost" id="heroFriends" href="friends/" data-nav></a>
+      <div class="hero-foot">
+        <div class="foot-clip">
+          <div class="wall-bars" id="wallBars"></div>
+          <p class="wall-cap" id="wallCap" aria-live="off"></p>
+        </div>
+        <div class="foot-act">
+        <a class="now" id="nowPlaying" target="_blank" rel="noopener"></a>
+        <div class="hero-cta">
+          <a class="btn" href="#booking">Book K.O</a>
+          <a class="btn btn-ghost" id="heroFriends" href="friends/" data-nav></a>
+        </div>
+        <nav class="platforms" id="heroPlatforms" aria-label="Listen on"></nav>
+        </div>
       </div>
-
-      <nav class="platforms" id="heroPlatforms" aria-label="Listen on"></nav>
     </div>
 
     <a class="scroll-cue" href="#out-now" aria-label="Scroll to music"><span></span></a>
